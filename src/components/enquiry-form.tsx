@@ -60,6 +60,9 @@ const COUNTRY_CODES = [
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+// Enquiries are emailed through Formspree; the admin panel keeps its own copy.
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/myejgbav";
+
 function formatIsoDate(iso: string): string {
   const [y, m, d] = iso.split("-");
   const mi = Number(m) - 1;
@@ -102,23 +105,35 @@ export default function EnquiryForm({ tripSlug = "", compact = false, destinatio
       return;
     }
 
+    const payload = {
+      name: String(fd.get("name") ?? ""),
+      email: String(fd.get("email") ?? ""),
+      phone,
+      travelDates,
+      interest: interestValue,
+      travellers,
+      message: String(fd.get("message") ?? ""),
+      tripSlug,
+    };
+
+    // Best-effort copy for the admin panel; never blocks the email.
+    void fetch("/api/enquiry", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }).catch(() => undefined);
+
     try {
-      const res = await fetch("/api/enquiry", {
+      const res = await fetch(FORMSPREE_ENDPOINT, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: fd.get("name"),
-          email: fd.get("email"),
-          phone,
-          travelDates,
-          interest: interestValue,
-          travellers,
-          message: fd.get("message"),
-          tripSlug,
-        }),
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ ...payload, _subject: `Safari enquiry from ${payload.name || "website visitor"}` }),
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) throw new Error(data.error || "Something went wrong");
+      const data = (await res.json().catch(() => ({}))) as { errors?: { message?: string }[] };
+      if (!res.ok) {
+        const detail = data.errors?.find((e) => e?.message)?.message;
+        throw new Error(detail || "Could not send your enquiry. Please try again or call us on +254101490036.");
+      }
       setStatus("sent");
       form.reset();
       setInterest("");
