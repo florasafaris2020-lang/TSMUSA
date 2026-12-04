@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-green: #2d5016;
+  --color-brand-green-dark: #1d380e;
+  --color-brand-green-light: #41682a;
+  --color-brand-orange: #f39200;
+  --color-brand-orange-dark: #d97e00;
+  --color-brand-cream: #faf6ee;
+  --color-brand-sand: #f1e9d8;
+  --color-brand-ink: #1c2416;
+
+  --font-sans: "Segoe UI", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Segoe UI", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-brand-cream);
+  color: var(--color-brand-ink);
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .section-pad {
+    @apply py-16 sm:py-20 lg:py-24;
+  }
+  .eyebrow {
+    @apply text-xs font-bold uppercase tracking-[0.22em] text-brand-orange;
+  }
+  .h2 {
+    @apply mt-3 font-display text-3xl font-extrabold leading-tight text-brand-green-dark sm:text-4xl lg:text-[2.75rem];
+  }
+  .lead {
+    @apply mt-4 text-base leading-relaxed text-slate-600 sm:text-lg;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-6 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition hover:bg-brand-orange-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/80 px-6 py-3 text-sm font-bold text-white transition hover:bg-white hover:text-brand-green-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-white;
+  }
+  .btn-green {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-green px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-900/20 transition hover:bg-brand-green-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2;
+  }
+  .card {
+    @apply rounded-2xl bg-white shadow-[0_10px_40px_rgba(29,56,14,0.08)] ring-1 ring-black/5;
+  }
+  .input {
+    @apply w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/30;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500;
+  }
+}
+
+/* Simple prose-ish rendering for stored multi-paragraph text */
+.prose-blocks p + p {
+  margin-top: 1rem;
+}
