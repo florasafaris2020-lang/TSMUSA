@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface Props {
   tripSlug?: string;
@@ -63,6 +63,14 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 // Enquiries are emailed through Formspree; the admin panel keeps its own copy.
 const FORMSPREE_ENDPOINT = "https://formspree.io/f/myejgbav";
 
+// Today in the visitor's own timezone, as YYYY-MM-DD (what date inputs use).
+function todayIso(): string {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
 function formatIsoDate(iso: string): string {
   const [y, m, d] = iso.split("-");
   const mi = Number(m) - 1;
@@ -76,6 +84,18 @@ export default function EnquiryForm({ tripSlug = "", compact = false, destinatio
   const [countryCode, setCountryCode] = useState("+1");
   const [interest, setInterest] = useState("");
   const [showOther, setShowOther] = useState(false);
+  const startDateRef = useRef<HTMLInputElement>(null);
+
+  // Today is decided in the browser, after mount, so the server-rendered
+  // markup can't disagree with the visitor about the current date.
+  useEffect(() => {
+    const el = startDateRef.current;
+    if (!el) return;
+    const today = todayIso();
+    el.min = today;
+    el.defaultValue = today;
+    el.value = today;
+  }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -102,6 +122,12 @@ export default function EnquiryForm({ tripSlug = "", compact = false, destinatio
     if (interest === "other" && !String(fd.get("otherInterest") ?? "").trim()) {
       setStatus("error");
       setError("Please tell us the destination or interest not listed.");
+      return;
+    }
+
+    if (startIso && startIso < todayIso()) {
+      setStatus("error");
+      setError("Your arrival date cannot be in the past. Please pick today or a later date.");
       return;
     }
 
@@ -226,7 +252,13 @@ export default function EnquiryForm({ tripSlug = "", compact = false, destinatio
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-500" htmlFor="startDate">Arrival / start date</label>
-            <input className="input" id="startDate" name="startDate" type="date" />
+            <input
+              className="input"
+              id="startDate"
+              name="startDate"
+              type="date"
+              ref={startDateRef}
+            />
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-500" htmlFor="endDate">Return / end date (optional)</label>
