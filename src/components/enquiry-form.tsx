@@ -85,17 +85,30 @@ export default function EnquiryForm({ tripSlug = "", compact = false, destinatio
   const [interest, setInterest] = useState("");
   const [showOther, setShowOther] = useState(false);
   const startDateRef = useRef<HTMLInputElement>(null);
+  const endDateRef = useRef<HTMLInputElement>(null);
 
   // Today is decided in the browser, after mount, so the server-rendered
   // markup can't disagree with the visitor about the current date.
   useEffect(() => {
-    const el = startDateRef.current;
-    if (!el) return;
+    const start = startDateRef.current;
     const today = todayIso();
-    el.min = today;
-    el.defaultValue = today;
-    el.value = today;
+    if (start) {
+      start.min = today;
+      start.defaultValue = today;
+      start.value = today;
+    }
+    if (endDateRef.current) endDateRef.current.min = today;
   }, []);
+
+  // The return date can never fall before the arrival date, so it follows the
+  // arrival whenever that changes.
+  function syncEndDateToArrival() {
+    const end = endDateRef.current;
+    if (!end) return;
+    const arrival = startDateRef.current?.value || todayIso();
+    end.min = arrival;
+    if (end.value && end.value < arrival) end.value = arrival;
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -131,6 +144,12 @@ export default function EnquiryForm({ tripSlug = "", compact = false, destinatio
       return;
     }
 
+    if (endIso && startIso && endIso < startIso) {
+      setStatus("error");
+      setError("Your return date cannot be before your arrival date.");
+      return;
+    }
+
     const payload = {
       name: String(fd.get("name") ?? ""),
       email: String(fd.get("email") ?? ""),
@@ -162,6 +181,9 @@ export default function EnquiryForm({ tripSlug = "", compact = false, destinatio
       }
       setStatus("sent");
       form.reset();
+      // Reset clears the return date but leaves its min behind, so realign it
+      // with the arrival date the reset restored.
+      syncEndDateToArrival();
       setInterest("");
       setShowOther(false);
       setCountryCode("+1");
@@ -258,11 +280,12 @@ export default function EnquiryForm({ tripSlug = "", compact = false, destinatio
               name="startDate"
               type="date"
               ref={startDateRef}
+              onChange={syncEndDateToArrival}
             />
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-500" htmlFor="endDate">Return / end date (optional)</label>
-            <input className="input" id="endDate" name="endDate" type="date" />
+            <input className="input" id="endDate" name="endDate" type="date" ref={endDateRef} />
           </div>
         </div>
       </div>
