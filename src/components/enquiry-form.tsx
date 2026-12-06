@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 interface Props {
   tripSlug?: string;
@@ -63,6 +63,10 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 // Enquiries are emailed through Formspree; the admin panel keeps its own copy.
 const FORMSPREE_ENDPOINT = "https://formspree.io/f/myejgbav";
 
+// The server cannot know the visitor's date, so the first render uses an empty
+// snapshot and switches to the real one after hydration.
+const subscribeToNothing = () => () => {};
+
 // Today in the visitor's own timezone, as YYYY-MM-DD (what date inputs use).
 function todayIso(): string {
   const now = new Date();
@@ -84,30 +88,17 @@ export default function EnquiryForm({ tripSlug = "", compact = false, destinatio
   const [countryCode, setCountryCode] = useState("+1");
   const [interest, setInterest] = useState("");
   const [showOther, setShowOther] = useState(false);
-  const startDateRef = useRef<HTMLInputElement>(null);
-  const endDateRef = useRef<HTMLInputElement>(null);
+  const today = useSyncExternalStore(subscribeToNothing, todayIso, () => "");
+  // Null until the visitor picks a day: an untouched arrival date is today.
+  const [arrival, setArrival] = useState<string | null>(null);
+  const [returnDate, setReturnDate] = useState("");
+  const arrivalDate = arrival ?? today;
 
-  // Today is decided in the browser, after mount, so the server-rendered
-  // markup can't disagree with the visitor about the current date.
-  useEffect(() => {
-    const start = startDateRef.current;
-    const today = todayIso();
-    if (start) {
-      start.min = today;
-      start.defaultValue = today;
-      start.value = today;
-    }
-    if (endDateRef.current) endDateRef.current.min = today;
-  }, []);
-
-  // The return date can never fall before the arrival date, so it follows the
-  // arrival whenever that changes.
-  function syncEndDateToArrival() {
-    const end = endDateRef.current;
-    if (!end) return;
-    const arrival = startDateRef.current?.value || todayIso();
-    end.min = arrival;
-    if (end.value && end.value < arrival) end.value = arrival;
+  // The return date can never fall before the arrival date, so it follows it.
+  function onArrivalChange(value: string) {
+    setArrival(value);
+    const next = value || today;
+    if (returnDate && next && returnDate < next) setReturnDate(next);
   }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -119,8 +110,8 @@ export default function EnquiryForm({ tripSlug = "", compact = false, destinatio
     setError("");
     const fd = new FormData(form);
 
-    const startIso = String(fd.get("startDate") ?? "");
-    const endIso = String(fd.get("endDate") ?? "");
+    const startIso = arrivalDate;
+    const endIso = returnDate;
     const travelDates = [startIso && formatIsoDate(startIso), endIso && formatIsoDate(endIso)]
       .filter(Boolean)
       .join(" – ");
@@ -181,9 +172,8 @@ export default function EnquiryForm({ tripSlug = "", compact = false, destinatio
       }
       setStatus("sent");
       form.reset();
-      // Reset clears the return date but leaves its min behind, so realign it
-      // with the arrival date the reset restored.
-      syncEndDateToArrival();
+      setArrival(null);
+      setReturnDate("");
       setInterest("");
       setShowOther(false);
       setCountryCode("+1");
@@ -279,13 +269,22 @@ export default function EnquiryForm({ tripSlug = "", compact = false, destinatio
               id="startDate"
               name="startDate"
               type="date"
-              ref={startDateRef}
-              onChange={syncEndDateToArrival}
+              min={today || undefined}
+              value={arrivalDate}
+              onChange={(e) => onArrivalChange(e.target.value)}
             />
           </div>
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-500" htmlFor="endDate">Return / end date (optional)</label>
-            <input className="input" id="endDate" name="endDate" type="date" ref={endDateRef} />
+            <input
+              className="input"
+              id="endDate"
+              name="endDate"
+              type="date"
+              min={arrival || today || undefined}
+              value={returnDate}
+              onChange={(e) => setReturnDate(e.target.value)}
+            />
           </div>
         </div>
       </div>
