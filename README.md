@@ -2,7 +2,7 @@
 
 Marketing site for **TSM Tours & Travel (S. Lakhani)**, a safari operator based on Mfulu Avenue, South C, Nairobi, Kenya. It presents the company's destinations and itineraries, and gives visitors a way to send a travel enquiry.
 
-**Live site:** https://tsmusa-xekb1e-preview.freebuff.site
+**Live site:** https://tsmusa-xekb1e.freebuff.site
 
 Pages: home, destinations, safari trips, Kenya & Tanzania, about, contact (with the enquiry form and the representative in India) and a small `/admin` area for reviewing enquiries and media.
 
