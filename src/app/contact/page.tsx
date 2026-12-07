@@ -65,23 +65,26 @@ export default async function ContactPage() {
 
           {/* Details */}
           <div className="space-y-5">
-            <div className="card overflow-hidden p-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/sujeet-singh.webp"
-                alt="Mr Sujeet Singh, our tourism representative in India"
-                width={896}
-                height={1195}
-                className="aspect-[3/4] w-full object-cover"
-              />
-              <div className="p-7">
-                <p className="label">Our representative in India</p>
-                <h2 className="mt-1 text-xl font-extrabold text-brand-green-dark">Mr Sujeet Singh</h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  Mr Sujeet Singh is our tourism representative with wide experience in Kenya tourism. He&apos;s
-                  based in New Delhi, India.
-                </p>
-                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <div className="card p-6 sm:p-7">
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/sujeet-singh.webp"
+                  alt="Mr Sujeet Singh, our tourism representative in India"
+                  width={896}
+                  height={1195}
+                  className="aspect-[3/4] w-36 shrink-0 rounded-2xl object-cover sm:w-40"
+                />
+                <div>
+                  <p className="label">Our representative in India</p>
+                  <h2 className="mt-1 text-xl font-extrabold text-brand-green-dark">Mr Sujeet Singh</h2>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    Mr Sujeet Singh is our tourism representative with wide experience in Kenya tourism. He&apos;s
+                    based in New Delhi, India.
+                  </p>
+                </div>
+              </div>
+              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
                   <a href="tel:+918076624033" className="font-bold text-brand-green hover:text-brand-orange">
                     Call +918076624033
                   </a>
@@ -96,7 +99,6 @@ export default async function ContactPage() {
                     </svg>
                     WhatsApp
                   </a>
-                </div>
               </div>
             </div>
 
