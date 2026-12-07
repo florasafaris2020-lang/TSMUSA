@@ -333,7 +333,7 @@ export default function EnquiryForm({ tripSlug = "", compact = false, destinatio
           id="message"
           name="message"
           required
-          placeholder="Tell us your budget range and what matters most..."
+          placeholder="Any other way you would want us to assist you, let us know..."
         />
       </div>
 
